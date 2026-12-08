@@ -3,138 +3,350 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Колесо подарков GUESS</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#f7f2e9;color:#51402f;
- font-family:Arial,sans-serif;text-align:center;
- padding:30px 16px;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #f7f3eb;
+  color: #49372b;
+  text-align: center;
+  padding: 28px 16px 40px;
 }
-h1{font-size:27px;letter-spacing:3px;margin:18px 0 8px}
-.brand{letter-spacing:5px;font-size:13px;color:#a18455}
-.sub{font-size:14px;color:#88765e;margin:12px 0 25px}
-.wheel-wrap{position:relative;width:min(88vw,350px);margin:25px auto}
-.pointer{
- position:absolute;z-index:3;top:-10px;left:50%;
- transform:translateX(-50%);
- width:0;height:0;
- border-left:16px solid transparent;
- border-right:16px solid transparent;
- border-top:30px solid #9c753d;
+
+.brand {
+  font-size: 13px;
+  letter-spacing: 7px;
+  color: #9c8058;
+  margin-bottom: 24px;
 }
-#wheel{
- width:100%;aspect-ratio:1;border-radius:50%;
- border:7px solid #c5a36d;
- background:conic-gradient(
- #d8c3a1 0deg 60deg,
- #f0dfc2 60deg 120deg,
- #c6a56c 120deg 180deg,
- #e8d5b5 180deg 240deg,
- #d2b88b 240deg 300deg,
- #f4e7d0 300deg 360deg
- );
- box-shadow:0 5px 25px #8d755033;
- position:relative;transition:transform 4s cubic-bezier(.12,.75,.15,1);
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(27px, 7vw, 36px);
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin: 0 0 10px;
+  color: #604936;
 }
-#wheel span{
- position:absolute;left:50%;top:50%;
- width:50%;height:28px;margin-top:-14px;
- transform-origin:left center;
- display:flex;align-items:center;padding-left:28px;
- font-size:19px;font-weight:bold;color:#604a2d;
+
+.subtitle {
+  font-size: 13px;
+  color: #998674;
+  letter-spacing: 1px;
+  margin-bottom: 30px;
 }
-.center{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- width:76px;height:76px;border-radius:50%;
- background:#f8f0e2;border:4px solid #b99862;
- display:flex;align-items:center;justify-content:center;
- font-size:12px;letter-spacing:1px;font-weight:bold;
+
+.wheel-area {
+  position: relative;
+  width: min(86vw, 370px);
+  aspect-ratio: 1;
+  margin: 0 auto 28px;
 }
-button{
- border:0;background:#a9824c;color:white;
- padding:17px 35px;border-radius:30px;
- font-size:14px;letter-spacing:2px;font-weight:bold;
+
+.wheel {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 7px solid #d5bd91;
+  box-shadow: 0 8px 25px #8e765033, inset 0 0 0 2px #fff9ed;
+  background: conic-gradient(
+    from -30deg,
+    #e8d8bd 0deg 60deg,
+    #f5e8d2 60deg 120deg,
+    #d8c09a 120deg 180deg,
+    #f1e4ce 180deg 240deg,
+    #dfcba9 240deg 300deg,
+    #f5ead8 300deg 360deg
+  );
+  transition: transform 5s cubic-bezier(.12,.72,.12,1);
 }
-button:disabled{opacity:.5}
-#message{margin:22px auto;min-height:45px;line-height:1.5}
-#choose{display:none;margin:12px auto}
-.prizes{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.prizes button{padding:13px 22px}
-small{display:block;margin-top:25px;color:#9b8a73}
+
+.wheel::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #b99b6a;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 76px;
+  margin-left: -38px;
+  margin-top: -15px;
+  font-family: Georgia, serif;
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: bold;
+  color: #60452f;
+  text-shadow: 0 1px 0 #fff8e9;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hub {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f8edda, #c9a76e);
+  border: 4px solid #fff9ed;
+  box-shadow: 0 2px 8px #70502d55;
+  z-index: 4;
+}
+
+.pointer {
+  position: absolute;
+  z-index: 5;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 35px solid #a77c3e;
+  filter: drop-shadow(0 2px 2px #76552d55);
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.spin {
+  min-width: 220px;
+  padding: 17px 30px;
+  border-radius: 40px;
+  color: #fffaf0;
+  background: linear-gradient(120deg, #9e7947, #c5a36d, #947044);
+  font-size: 14px;
+  letter-spacing: 2px;
+  box-shadow: 0 5px 15px #8d6a3b33;
+}
+
+.spin:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.attempts {
+  margin: 18px 0 25px;
+  font-size: 13px;
+  color: #9b8469;
+  letter-spacing: 1px;
+}
+
+.result {
+  max-width: 370px;
+  margin: 0 auto;
+  padding: 18px;
+  border: 1px solid #dfcfb4;
+  border-radius: 16px;
+  background: #fffaf2;
+  display: none;
+}
+
+.result h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+
+.result p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8d7965;
+}
+
+.prizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.prize {
+  padding: 17px 8px;
+  border: 1px solid #ddc9a9;
+  border-radius: 12px;
+  background: #f6eddf;
+  color: #60452f;
+  font-family: Georgia, serif;
+  font-size: 25px;
+}
+
+.prize.selected {
+  border: 2px solid #a47b42;
+  background: #ead9bb;
+}
+
+.choose {
+  width: 100%;
+  padding: 15px;
+  border-radius: 30px;
+  color: white;
+  background: #9e7947;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.choose:disabled {
+  opacity: .4;
+}
+
+.footer {
+  margin-top: 28px;
+  color: #b09a7d;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
 </style>
 </head>
 <body>
+
 <div class="brand">GUESS</div>
 <h1>КОЛЕСО ПОДАРКОВ</h1>
-<div class="sub">Спасибо, что выбираете нас!</div>
+<div class="subtitle">ИСПЫТАЙ СВОЮ УДАЧУ</div>
 
-<div class="wheel-wrap">
- <div class="pointer"></div>
- <div id="wheel">
-  <span style="transform:rotate(30deg)">3%</span>
-  <span style="transform:rotate(90deg)">5%</span>
-  <span style="transform:rotate(150deg)">7%</span>
-  <span style="transform:rotate(210deg)">10%</span>
-  <span style="transform:rotate(270deg)">15%</span>
-  <span style="transform:rotate(330deg)">20%</span>
-  <div class="center">GUESS</div>
- </div>
+<div class="wheel-area">
+  <div class="pointer"></div>
+  <div class="wheel" id="wheel"></div>
+  <div class="hub"></div>
 </div>
 
-<div id="message">У тебя есть две попытки испытать удачу!</div>
-<button id="spin" onclick="spin()">ИСПЫТАТЬ УДАЧУ</button>
-<div id="choose">
- <p>Выбери один подарок:</p>
- <div class="prizes" id="options"></div>
+<button class="spin" id="spin">ИСПЫТАТЬ УДАЧУ</button>
+<div class="attempts" id="attempts">У ВАС 2 ПОПЫТКИ</div>
+
+<div class="result" id="result">
+  <h2 id="resultTitle">Ваши подарки</h2>
+  <p id="resultText">После двух вращений выберите один подарок.</p>
+  <div class="prizes" id="prizes"></div>
+  <button class="choose" id="choose" disabled>ВЫБРАТЬ ПОДАРОК</button>
 </div>
-<small>Подарок действует 14 дней. Не суммируется с другими акциями.</small>
+
+<div class="footer">ВАШ GUESS • ВАШ ПОДАРОК</div>
 
 <script>
-const prizes=[3,5,7,10,15,20];
-const weights=[30,25,20,15,7,3];
-let results=[],turn=0,rotation=0;
-function getPrize(){
- let r=Math.random()*100;
- for(let i=0;i<weights.length;i++){
-  r-=weights[i];
-  if(r<0)return i;
- }
- return 0;
-}
-function spin(){
- if(turn>=2)return;
- const i=getPrize();
- const prize=prizes[i];
- const wheel=document.getElementById('wheel');
- const centerAngle=i*60+30;
- const target=(360-centerAngle+360)%360;
- rotation+=1440+target-rotation%360;
- wheel.style.transform=`rotate(${rotation}deg)`;
- document.getElementById('spin').disabled=true;
- setTimeout(()=>{
-  results.push(prize);turn++;
-  document.getElementById('message').textContent=
-   `Выпало ${prize}%! Попытка ${turn} из 2.`;
-  if(turn===2){
-   document.getElementById('spin').style.display='none';
-   document.getElementById('choose').style.display='block';
-   document.getElementById('options').innerHTML=results.map((p,n)=>
-    `<button onclick="choose(${n})">${p}%</button>`).join('');
-  }else{
-   document.getElementById('spin').disabled=false;
+const discounts = [3, 5, 7, 10, 15, 20];
+const weights = [30, 25, 20, 15, 7, 3];
+
+const wheel = document.getElementById("wheel");
+const spinButton = document.getElementById("spin");
+const attemptsText = document.getElementById("attempts");
+const result = document.getElementById("result");
+const prizesBox = document.getElementById("prizes");
+const chooseButton = document.getElementById("choose");
+
+let spins = 0;
+let rotation = 0;
+let won = [];
+let selected = null;
+let spinning = false;
+
+discounts.forEach((value, i) => {
+  const label = document.createElement("div");
+  label.className = "label";
+  const angle = i * 60;
+  label.textContent = value + "%";
+  label.style.transform =
+    `rotate(${angle}deg) translateY(-${Math.min(112, window.innerWidth * 0.28)}px) rotate(${-angle}deg)`;
+  wheel.appendChild(label);
+});
+
+function randomPrize() {
+  let number = Math.random() * 100;
+  let total = 0;
+
+  for (let i = 0; i < weights.length; i++) {
+    total += weights[i];
+    if (number < total) return discounts[i];
   }
- },4100);
+  return discounts[0];
 }
-function choose(n){
- const prize=results[n];
- document.getElementById('choose').innerHTML=
- `<h2>Твой подарок: ${prize}%</h2><p>Поздравляем!</p>
- <p>Промокод будет выдан после подключения системы.</p>`;
- document.getElementById('message').textContent=
- 'Второй подарок сгорает.';
+
+function spin() {
+  if (spinning || spins >= 2) return;
+
+  spinning = true;
+  spinButton.disabled = true;
+
+  const prize = randomPrize();
+  const index = discounts.indexOf(prize);
+  const current = ((rotation % 360) + 360) % 360;
+  const target = (360 - ((index * 60 + current) % 360)) % 360;
+
+  rotation += 360 * 6 + target;
+  wheel.style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(() => {
+    won.push(prize);
+    spins++;
+    spinning = false;
+
+    attemptsText.textContent =
+      spins === 1 ? "ОСТАЛАСЬ 1 ПОПЫТКА" : "ПОПЫТКИ ЗАВЕРШЕНЫ";
+
+    if (spins === 1) {
+      spinButton.disabled = false;
+      document.getElementById("resultTitle").textContent = "Ваш первый подарок";
+      document.getElementById("resultText").textContent =
+        `Вы выиграли скидку ${prize}%. Вращайте колесо ещё раз!`;
+      result.style.display = "block";
+    } else {
+      spinButton.disabled = true;
+      showChoices();
+    }
+  }, 5200);
 }
+
+function showChoices() {
+  document.getElementById("resultTitle").textContent = "Выберите подарок";
+  document.getElementById("resultText").textContent =
+    "Вам выпали два подарка. Выберите один из них.";
+  prizesBox.innerHTML = "";
+  result.style.display = "block";
+
+  won.forEach((prize, index) => {
+    const card = document.createElement("button");
+    card.className = "prize";
+    card.textContent = prize + "%";
+    card.onclick = () => {
+      selected = index;
+      document.querySelectorAll(".prize").forEach((el, i) => {
+        el.classList.toggle("selected", i === index);
+      });
+      chooseButton.disabled = false;
+    };
+    prizesBox.appendChild(card);
+  });
+}
+
+chooseButton.onclick = () => {
+  if (selected === null) return;
+
+  const prize = won[selected];
+  document.getElementById("resultTitle").textContent = "Ваш подарок выбран!";
+  document.getElementById("resultText").textContent =
+    `Ваша скидка — ${prize}%. Второй подарок сгорает.`;
+  prizesBox.innerHTML = "";
+  chooseButton.style.display = "none";
+};
+
+spinButton.onclick = spin;
 </script>
 </body>
 </html>

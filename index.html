@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Колесо подарков GUESS</title>
+<title>Колесо фортуны GUESS</title>
 <style>
 * { box-sizing: border-box; }
 
@@ -90,6 +90,12 @@ h1 {
   text-align: center;
   z-index: 2;
   pointer-events: none;
+}
+
+.label.gift {
+  font-family: Arial, sans-serif;
+  font-size: 37px;
+  text-shadow: 0 2px 3px #8d765044;
 }
 
 .hub {
@@ -189,6 +195,11 @@ button {
   font-size: 25px;
 }
 
+.prize.gift-prize {
+  font-family: Arial, sans-serif;
+  font-size: 38px;
+}
+
 .prize.selected {
   border: 2px solid #a47b42;
   background: #ead9bb;
@@ -219,7 +230,7 @@ button {
 <body>
 
 <div class="brand">GUESS</div>
-<h1>КОЛЕСО ПОДАРКОВ</h1>
+<h1>КОЛЕСО ФОРТУНЫ</h1>
 <div class="subtitle">ИСПЫТАЙ СВОЮ УДАЧУ</div>
 
 <div class="wheel-area">
@@ -232,17 +243,23 @@ button {
 <div class="attempts" id="attempts">У ВАС 2 ПОПЫТКИ</div>
 
 <div class="result" id="result">
-  <h2 id="resultTitle">Ваши подарки</h2>
-  <p id="resultText">После двух вращений выберите один подарок.</p>
+  <h2 id="resultTitle">Ваши выигрыши</h2>
+  <p id="resultText">После двух вращений выберите один приз.</p>
   <div class="prizes" id="prizes"></div>
-  <button class="choose" id="choose" disabled>ВЫБРАТЬ ПОДАРОК</button>
+  <button class="choose" id="choose" disabled>ВЫБРАТЬ ПРИЗ</button>
 </div>
 
-<div class="footer">ВАШ GUESS • ВАШ ПОДАРОК</div>
+<div class="footer">ВАШ GUESS • ВАША УДАЧА</div>
 
 <script>
-const discounts = [3, 5, 7, 10, 15, 20];
-const weights = [30, 25, 20, 15, 7, 3];
+const prizes = [
+  { type: "discount", value: 3, weight: 30 },
+  { type: "discount", value: 5, weight: 25 },
+  { type: "discount", value: 7, weight: 20 },
+  { type: "discount", value: 10, weight: 15 },
+  { type: "discount", value: 15, weight: 7 },
+  { type: "gift", value: "🎁", weight: 3 }
+];
 
 const wheel = document.getElementById("wheel");
 const spinButton = document.getElementById("spin");
@@ -257,13 +274,19 @@ let won = [];
 let selected = null;
 let spinning = false;
 
-discounts.forEach((value, i) => {
+prizes.forEach((prize, i) => {
   const label = document.createElement("div");
   label.className = "label";
+  if (prize.type === "gift") label.classList.add("gift");
+
   const angle = i * 60;
-  label.textContent = value + "%";
+  label.textContent = prize.type === "gift"
+    ? "🎁"
+    : prize.value + "%";
+
   label.style.transform =
     `rotate(${angle}deg) translateY(-${Math.min(112, window.innerWidth * 0.28)}px) rotate(${-angle}deg)`;
+
   wheel.appendChild(label);
 });
 
@@ -271,11 +294,18 @@ function randomPrize() {
   let number = Math.random() * 100;
   let total = 0;
 
-  for (let i = 0; i < weights.length; i++) {
-    total += weights[i];
-    if (number < total) return discounts[i];
+  for (const prize of prizes) {
+    total += prize.weight;
+    if (number < total) return prize;
   }
-  return discounts[0];
+
+  return prizes[0];
+}
+
+function prizeName(prize) {
+  return prize.type === "gift"
+    ? "подарок-сюрприз 🎁"
+    : "скидку " + prize.value + "%";
 }
 
 function spin() {
@@ -285,7 +315,7 @@ function spin() {
   spinButton.disabled = true;
 
   const prize = randomPrize();
-  const index = discounts.indexOf(prize);
+  const index = prizes.indexOf(prize);
   const current = ((rotation % 360) + 360) % 360;
   const target = (360 - ((index * 60 + current) % 360)) % 360;
 
@@ -302,9 +332,9 @@ function spin() {
 
     if (spins === 1) {
       spinButton.disabled = false;
-      document.getElementById("resultTitle").textContent = "Ваш первый подарок";
+      document.getElementById("resultTitle").textContent = "Ваш первый выигрыш";
       document.getElementById("resultText").textContent =
-        `Вы выиграли скидку ${prize}%. Вращайте колесо ещё раз!`;
+        "Вы выиграли " + prizeName(prize) + ". Вращайте колесо ещё раз!";
       result.style.display = "block";
     } else {
       spinButton.disabled = true;
@@ -314,16 +344,21 @@ function spin() {
 }
 
 function showChoices() {
-  document.getElementById("resultTitle").textContent = "Выберите подарок";
+  document.getElementById("resultTitle").textContent = "Выберите приз";
   document.getElementById("resultText").textContent =
-    "Вам выпали два подарка. Выберите один из них.";
+    "Вам выпали два приза. Выберите один из них.";
   prizesBox.innerHTML = "";
   result.style.display = "block";
 
   won.forEach((prize, index) => {
     const card = document.createElement("button");
     card.className = "prize";
-    card.textContent = prize + "%";
+    if (prize.type === "gift") card.classList.add("gift-prize");
+
+    card.textContent = prize.type === "gift"
+      ? "🎁"
+      : prize.value + "%";
+
     card.onclick = () => {
       selected = index;
       document.querySelectorAll(".prize").forEach((el, i) => {
@@ -331,6 +366,7 @@ function showChoices() {
       });
       chooseButton.disabled = false;
     };
+
     prizesBox.appendChild(card);
   });
 }
@@ -339,9 +375,14 @@ chooseButton.onclick = () => {
   if (selected === null) return;
 
   const prize = won[selected];
-  document.getElementById("resultTitle").textContent = "Ваш подарок выбран!";
+
+  document.getElementById("resultTitle").textContent = "Ваш приз выбран!";
+
   document.getElementById("resultText").textContent =
-    `Ваша скидка — ${prize}%. Второй подарок сгорает.`;
+    prize.type === "gift"
+      ? "Вы выиграли подарок-сюрприз! Покажите подтверждение выигрыша в магазине GUESS, чтобы узнать, какой подарок вас ждёт."
+      : "Ваша скидка — " + prize.value + "%. Покажите подтверждение выигрыша в магазине GUESS.";
+
   prizesBox.innerHTML = "";
   chooseButton.style.display = "none";
 };

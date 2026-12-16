@@ -1,0 +1,15 @@
+{
+  "name": "guess-gift-wheel",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "guess-gift-db",
+     "database_id": "56be3978-0813-4fc5-91b1-a93297d42715"
+    }
+  ]
+}

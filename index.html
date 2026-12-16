@@ -226,6 +226,7 @@ button {
   letter-spacing: 1px;
 }
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
@@ -252,6 +253,7 @@ button {
 <div class="footer">ВАШ GUESS • ВАША УДАЧА</div>
 
 <script>
+
 const prizes = [
   { type: "discount", value: 3, weight: 30 },
   { type: "discount", value: 5, weight: 25 },
@@ -292,13 +294,10 @@ prizes.forEach((prize, i) => {
 
 function randomPrize() {
   let number = Math.random() * 100;
-  let total = 0;
-
   for (const prize of prizes) {
-    total += prize.weight;
-    if (number < total) return prize;
+    number -= prize.weight;
+    if (number < 0) return prize;
   }
-
   return prizes[0];
 }
 
@@ -316,6 +315,7 @@ function spin() {
 
   const prize = randomPrize();
   const index = prizes.indexOf(prize);
+
   const current = ((rotation % 360) + 360) % 360;
   const target = (360 - ((index * 60 + current) % 360)) % 360;
 
@@ -332,9 +332,11 @@ function spin() {
 
     if (spins === 1) {
       spinButton.disabled = false;
-      document.getElementById("resultTitle").textContent = "Ваш первый выигрыш";
+      document.getElementById("resultTitle").textContent =
+        "Ваш первый выигрыш";
       document.getElementById("resultText").textContent =
-        "Вы выиграли " + prizeName(prize) + ". Вращайте колесо ещё раз!";
+        "Вы выиграли " + prizeName(prize) +
+        ". Вращайте колесо ещё раз!";
       result.style.display = "block";
     } else {
       spinButton.disabled = true;
@@ -344,7 +346,8 @@ function spin() {
 }
 
 function showChoices() {
-  document.getElementById("resultTitle").textContent = "Выберите приз";
+  document.getElementById("resultTitle").textContent =
+    "Выберите приз";
   document.getElementById("resultText").textContent =
     "Вам выпали два приза. Выберите один из них.";
   prizesBox.innerHTML = "";
@@ -376,15 +379,27 @@ chooseButton.onclick = () => {
 
   const prize = won[selected];
 
-  document.getElementById("resultTitle").textContent = "Ваш приз выбран!";
+  document.getElementById("resultTitle").textContent =
+    "ПОЗДРАВЛЯЕМ!";
 
   document.getElementById("resultText").textContent =
-    prize.type === "gift"
-      ? "Вы выиграли подарок-сюрприз! Покажите подтверждение выигрыша в магазине GUESS, чтобы узнать, какой подарок вас ждёт."
-      : "Ваша скидка — " + prize.value + "%. Покажите подтверждение выигрыша в магазине GUESS.";
+    (prize.type === "gift"
+      ? "Ваш приз — подарок-сюрприз 🎁"
+      : "Ваш приз — скидка " + prize.value + "%") +
+    ". Покажите этот экран продавцу GUESS.";
 
   prizesBox.innerHTML = "";
+
+  const details = document.createElement("p");
+  details.textContent =
+    "Действует до 10 января 2027 года включительно. " +
+    "Скидка распространяется только на товары без действующих акций " +
+    "и не суммируется с другими скидками.";
+  prizesBox.appendChild(details);
+
   chooseButton.style.display = "none";
+  spinButton.style.display = "none";
+  attemptsText.textContent = "ВАШ ПРИЗ GUESS";
 };
 
 spinButton.onclick = spin;

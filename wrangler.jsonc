@@ -1,4 +1,5 @@
 {
+"main": "worker.js",
   "name": "guess-gift-wheel",
   "compatibility_date": "2026-12-16",
   "assets": {

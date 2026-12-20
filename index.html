@@ -346,7 +346,7 @@ async function spin() {
     wheel.style.transform = `rotate(${rotation}deg)`;
 
     setTimeout(() => {
-      won.push(prize);
+   won.push({ ...prize, spinId: serverPrize.id });
       spins++;
       spinning = false;
 

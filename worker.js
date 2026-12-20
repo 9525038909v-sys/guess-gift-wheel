@@ -90,7 +90,26 @@ export default {
       try {
         const body = await request.json();
         const telegramId = await verifyTelegram(body.initData, env.BOT_TOKEN);
+if (url.pathname === "/api/state") {
+  const user = await env.DB.prepare(
+    "SELECT spins_used FROM users WHERE telegram_id = ?"
+  ).bind(telegramId).first();
 
+  const history = await env.DB.prepare(
+    "SELECT id, spin_number, prize_type, prize_value FROM spins WHERE telegram_id = ? ORDER BY spin_number"
+  ).bind(telegramId).all();
+
+  const claim = await env.DB.prepare(
+    "SELECT promo_code, spin_id, prize_type, prize_value, expires_at FROM claims WHERE telegram_id = ?"
+  ).bind(telegramId).first();
+
+  return json({
+    success: true,
+    spinsUsed: user?.spins_used || 0,
+    spins: history.results || [],
+    claim: claim || null
+  });
+}
         if (url.pathname === "/api/spin") {
           const prize = drawPrize();
 

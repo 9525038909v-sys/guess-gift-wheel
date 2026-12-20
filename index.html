@@ -452,7 +452,75 @@ chooseButton.onclick = async () => {
     alert(error.message);
   }
 };
+async function restoreState() {
+  try {
+    const response = await fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: window.Telegram.WebApp.initData
+      })
+    });
 
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось загрузить данные");
+    }
+
+    spins = data.spinsUsed;
+
+    won = data.spins.map(serverPrize => {
+      const prize = prizes.find(p =>
+        p.type === serverPrize.prize_type &&
+        (p.type === "gift" ||
+         String(p.value) + "%" === serverPrize.prize_value)
+      );
+
+      return prize
+        ? { ...prize, spinId: serverPrize.id }
+        : null;
+    }).filter(Boolean);
+
+    if (data.claim) {
+      const claim = data.claim;
+      const prize = prizes.find(p =>
+        p.type === claim.prize_type &&
+        (p.type === "gift" ||
+         String(p.value) + "%" === claim.prize_value)
+      );
+
+      document.getElementById("resultTitle").textContent =
+        "ПОЗДРАВЛЯЕМ!";
+
+      document.getElementById("resultText").textContent =
+        (prize.type === "gift"
+          ? "Ваш приз — подарок-сюрприз 🎁"
+          : "Ваш приз — скидка " + prize.value + "%") +
+        ". Ваш промокод: " + claim.promo_code;
+
+      prizesBox.innerHTML = "";
+      chooseButton.style.display = "none";
+      spinButton.style.display = "none";
+      attemptsText.textContent = "ВАШ ПРИЗ GUESS";
+      result.style.display = "block";
+
+    } else if (spins >= 2) {
+      spinButton.disabled = true;
+      attemptsText.textContent = "ПОПЫТКИ ЗАВЕРШЕНЫ";
+      showChoices();
+
+    } else if (spins === 1) {
+      attemptsText.textContent = "ОСТАЛАСЬ 1 ПОПЫТКА";
+      spinButton.disabled = false;
+    }
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+restoreState();
 spinButton.onclick = spin;
 </script>
 </body>

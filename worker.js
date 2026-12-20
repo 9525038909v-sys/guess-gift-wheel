@@ -54,7 +54,6 @@ function drawPrize() {
   { type: "discount", value: "10%", weight: 5 },
   { type: "discount", value: "15%", weight: 1 }
 ];
-  ];
 
   let number = crypto.getRandomValues(new Uint32Array(1))[0] % 100;
   for (const prize of prizes) {

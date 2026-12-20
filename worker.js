@@ -46,13 +46,14 @@ function json(data, status = 200) {
 }
 
 function drawPrize() {
-  const prizes = [
-    { type: "discount", value: "3%", weight: 30 },
-    { type: "discount", value: "5%", weight: 25 },
-    { type: "discount", value: "7%", weight: 20 },
-    { type: "discount", value: "10%", weight: 15 },
-    { type: "discount", value: "15%", weight: 7 },
-    { type: "gift", value: "gift", weight: 3 }
+   const prizes = [
+  { type: "discount", value: "3%", weight: 30 },
+  { type: "discount", value: "5%", weight: 27 },
+  { type: "discount", value: "7%", weight: 7 },
+  { type: "gift", value: "gift", weight: 30 },
+  { type: "discount", value: "10%", weight: 5 },
+  { type: "discount", value: "15%", weight: 1 }
+];
   ];
 
   let number = crypto.getRandomValues(new Uint32Array(1))[0] % 100;

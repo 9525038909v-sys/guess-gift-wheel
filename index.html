@@ -307,42 +307,71 @@ function prizeName(prize) {
     : "скидку " + prize.value + "%";
 }
 
-function spin() {
+async function spin() {
   if (spinning || spins >= 2) return;
 
   spinning = true;
   spinButton.disabled = true;
 
-  const prize = randomPrize();
-  const index = prizes.indexOf(prize);
+  try {
+    const response = await fetch("/api/spin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: window.Telegram.WebApp.initData
+      })
+    });
 
-  const current = ((rotation % 360) + 360) % 360;
-  const target = (360 - ((index * 60 + current) % 360)) % 360;
+    const data = await response.json();
 
-  rotation += 360 * 6 + target;
-  wheel.style.transform = `rotate(${rotation}deg)`;
-
-  setTimeout(() => {
-    won.push(prize);
-    spins++;
-    spinning = false;
-
-    attemptsText.textContent =
-      spins === 1 ? "ОСТАЛАСЬ 1 ПОПЫТКА" : "ПОПЫТКИ ЗАВЕРШЕНЫ";
-
-    if (spins === 1) {
-      spinButton.disabled = false;
-      document.getElementById("resultTitle").textContent =
-        "Ваш первый выигрыш";
-      document.getElementById("resultText").textContent =
-        "Вы выиграли " + prizeName(prize) +
-        ". Вращайте колесо ещё раз!";
-      result.style.display = "block";
-    } else {
-      spinButton.disabled = true;
-      showChoices();
+    if (!response.ok) {
+      throw new Error(data.error || "Попытки закончились");
     }
-  }, 5200);
+
+    const serverPrize = data.spin;
+
+    const prize = prizes.find(p =>
+      p.type === serverPrize.prize_type &&
+      (p.type === "gift" ||
+       String(p.value) + "%" === serverPrize.prize_value)
+    );
+
+    if (!prize) throw new Error("Приз не найден");
+
+    const index = prizes.indexOf(prize);
+    const current = ((rotation % 360) + 360) % 360;
+    const target = (360 - ((index * 60 + current) % 360)) % 360;
+
+    rotation += 360 * 6 + target;
+    wheel.style.transform = `rotate(${rotation}deg)`;
+
+    setTimeout(() => {
+      won.push(prize);
+      spins++;
+      spinning = false;
+
+      attemptsText.textContent =
+        spins === 1 ? "ОСТАЛАСЬ 1 ПОПЫТКА" : "ПОПЫТКИ ЗАВЕРШЕНЫ";
+
+      if (spins === 1) {
+        spinButton.disabled = false;
+        document.getElementById("resultTitle").textContent =
+          "Ваш первый выигрыш";
+        document.getElementById("resultText").textContent =
+          "Вы выиграли " + prizeName(prize) +
+          ". Вращайте колесо ещё раз!";
+        result.style.display = "block";
+      } else {
+        spinButton.disabled = true;
+        showChoices();
+      }
+    }, 5200);
+
+  } catch (error) {
+    spinning = false;
+    spinButton.disabled = false;
+    alert(error.message);
+  }
 }
 
 function showChoices() {

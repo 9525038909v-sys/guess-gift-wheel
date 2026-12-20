@@ -75,13 +75,17 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      try {
-        await env.DB.prepare("SELECT 1").first();
-        return json({ status: "ok", database: "connected" });
-      } catch {
-        return json({ status: "error" }, 500);
-      }
-    }
+  try {
+    await env.DB.prepare("SELECT 1").first();
+    return json({
+      status: "ok",
+      database: "connected",
+      botToken: env.BOT_TOKEN ? "present" : "missing"
+    });
+  } catch {
+    return json({ status: "error" }, 500);
+  }
+}
 
     if (url.pathname.startsWith("/api/")) {
       if (request.method !== "POST") {

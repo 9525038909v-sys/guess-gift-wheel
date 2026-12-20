@@ -403,32 +403,54 @@ function showChoices() {
   });
 }
 
-chooseButton.onclick = () => {
+chooseButton.onclick = async () => {
   if (selected === null) return;
 
   const prize = won[selected];
+  chooseButton.disabled = true;
 
-  document.getElementById("resultTitle").textContent =
-    "ПОЗДРАВЛЯЕМ!";
+  try {
+    const response = await fetch("/api/choose", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: window.Telegram.WebApp.initData,
+        spinId: prize.spinId
+      })
+    });
 
-  document.getElementById("resultText").textContent =
-    (prize.type === "gift"
-      ? "Ваш приз — подарок-сюрприз 🎁"
-      : "Ваш приз — скидка " + prize.value + "%") +
-    ". Покажите этот экран продавцу GUESS.";
+    const data = await response.json();
 
-  prizesBox.innerHTML = "";
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось сохранить приз");
+    }
 
-  const details = document.createElement("p");
-  details.textContent =
-    "Действует до 10 января 2027 года включительно. " +
-    "Скидка распространяется только на товары без действующих акций " +
-    "и не суммируется с другими скидками.";
-  prizesBox.appendChild(details);
+    document.getElementById("resultTitle").textContent =
+      "ПОЗДРАВЛЯЕМ!";
 
-  chooseButton.style.display = "none";
-  spinButton.style.display = "none";
-  attemptsText.textContent = "ВАШ ПРИЗ GUESS";
+    document.getElementById("resultText").textContent =
+      (prize.type === "gift"
+        ? "Ваш приз — подарок-сюрприз 🎁"
+        : "Ваш приз — скидка " + prize.value + "%") +
+      ". Ваш промокод: " + data.code;
+
+    prizesBox.innerHTML = "";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Действует до 10 января 2027 года включительно. " +
+      "Скидка распространяется только на товары без действующих акций " +
+      "и не суммируется с другими скидками.";
+    prizesBox.appendChild(details);
+
+    chooseButton.style.display = "none";
+    spinButton.style.display = "none";
+    attemptsText.textContent = "ВАШ ПРИЗ GUESS";
+
+  } catch (error) {
+    chooseButton.disabled = false;
+    alert(error.message);
+  }
 };
 
 spinButton.onclick = spin;

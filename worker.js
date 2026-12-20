@@ -1,6 +1,7 @@
 
 async function verifyTelegram(initData, botToken) {
-  if (!initData || !botToken) throw new Error("Telegram auth unavailable");
+  if (!initData) throw new Error("Telegram initData is missing");
+if (!botToken) throw new Error("BOT_TOKEN is missing");
 
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
